@@ -8,6 +8,8 @@ from rest_framework_simplejwt.views import (
 
 from .views import CommentViewSet, FollowViewSet, GroupViewSet, PostViewSet
 
+API_PREFIX = 'v1'
+
 router = DefaultRouter()
 router.register('posts', PostViewSet, basename='post')
 router.register('groups', GroupViewSet, basename='group')
@@ -19,12 +21,20 @@ router.register(
 router.register('follow', FollowViewSet, basename='follow')
 
 urlpatterns = [
-    path('v1/', include(router.urls)),
-    path('v1/jwt/create/', TokenObtainPairView.as_view(), name='jwt-create'),
+    path(f'{API_PREFIX}/', include(router.urls)),
     path(
-        'v1/jwt/refresh/',
+        f'{API_PREFIX}/jwt/create/',
+        TokenObtainPairView.as_view(),
+        name='jwt-create',
+    ),
+    path(
+        f'{API_PREFIX}/jwt/refresh/',
         TokenRefreshView.as_view(),
         name='jwt-refresh',
     ),
-    path('v1/jwt/verify/', TokenVerifyView.as_view(), name='jwt-verify'),
+    path(
+        f'{API_PREFIX}/jwt/verify/',
+        TokenVerifyView.as_view(),
+        name='jwt-verify',
+    ),
 ]

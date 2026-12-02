@@ -8,30 +8,46 @@ User = get_user_model()
 
 
 class PostSerializer(serializers.ModelSerializer):
-    author = SlugRelatedField(slug_field='username', read_only=True)
+    """Сериализатор публикации: автор подставляется из запроса."""
+
+    author = SlugRelatedField(
+        slug_field='username',
+        read_only=True,
+        default=serializers.CurrentUserDefault(),
+    )
 
     class Meta:
-        fields = '__all__'
         model = Post
+        fields = '__all__'
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Сериализатор комментария: автор и пост берутся из контекста."""
+
     author = SlugRelatedField(slug_field='username', read_only=True)
     post = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
-        fields = ('id', 'author', 'text', 'created', 'post')
         model = Comment
+        fields = ('id', 'author', 'text', 'created', 'post')
         read_only_fields = ('created',)
 
 
 class GroupSerializer(serializers.ModelSerializer):
+    """Сериализатор сообщества."""
+
     class Meta:
-        fields = ('id', 'title', 'slug', 'description')
         model = Group
+        fields = ('id', 'title', 'slug', 'description')
 
 
 class FollowSerializer(serializers.ModelSerializer):
+    """Сериализатор подписки.
+
+    `user` всегда равен пользователю, сделавшему запрос,
+    `following` передаётся в теле запроса как `username`.
+    """
+
     user = SlugRelatedField(slug_field='username', read_only=True)
     following = SlugRelatedField(
         slug_field='username',
@@ -39,8 +55,9 @@ class FollowSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
-        fields = ('user', 'following')
         model = Follow
+        fields = ('user', 'following')
+        validators = ()
 
     def validate_following(self, following):
         user = self.context['request'].user
